@@ -1,0 +1,24 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: dump
+      POSTGRES_PASSWORD: dump
+      POSTGRES_DB: dump
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://dump:dump@db:5432/dump
+    depends_on:
+      - db
+
+volumes:
+  db-data:
