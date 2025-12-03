@@ -50,11 +50,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }
 
   // Prevent flash by not rendering until mounted
-  if (!mounted) {
-    return <>{children}</>
+  // Always provide the context so client components that call `useTheme`
+  // during prerender or SSR won't throw. We still avoid touching DOM
+  // (document.documentElement) until `mounted` is true, preventing
+  // a flash of incorrect theme, but consumers can read a sensible
+  // default theme value on the server.
+  const contextValue: ThemeContextType = {
+    theme,
+    setTheme,
+    toggleTheme,
   }
 
-  return <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>{children}</ThemeContext.Provider>
+  return <ThemeContext.Provider value={contextValue}>{children}</ThemeContext.Provider>
 }
 
 export function useTheme() {
